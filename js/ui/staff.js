@@ -192,9 +192,14 @@ export function renderStaff(host, notes, opts = {}) {
     g.dataset.x = it.x;
   }
 
-  const cursor = el('rect', { class: 'cursor', x: 0, y: SP, width: SP * 2.4, height: height - 2 * SP, rx: SP * 0.8 });
+  // The cursor: a yellow bar, plus a faint line through its middle that marks
+  // exactly "now" in timed play (it lines up with the middle of a note head).
+  const cursor = el('g', { class: 'cursor' });
+  cursor.appendChild(el('rect', { x: -SP * 0.6, y: SP, width: SP * 2.4, height: height - 2 * SP, rx: SP * 0.8 }));
+  cursor.appendChild(el('line', { class: 'now', x1: SP * 0.6, x2: SP * 0.6, y1: SP * 1.4, y2: height - SP * 1.4 }));
   svg.insertBefore(cursor, lines);
   cursor.style.display = 'none';
+  const moveCursor = (nx) => (cursor.style.transform = `translateX(${nx}px)`);
 
   host.innerHTML = '';
   const wrap = document.createElement('div');
@@ -221,8 +226,9 @@ export function renderStaff(host, notes, opts = {}) {
         return;
       }
       cursor.style.display = '';
+      cursor.classList.remove('live');
       const nx = Number(g.dataset.x);
-      cursor.setAttribute('x', nx - SP * 0.6);
+      moveCursor(nx);
       const px = (nx / width) * svg.clientWidth;
       if (wrap.scrollWidth > wrap.clientWidth) {
         const view = px - wrap.scrollLeft;
@@ -232,10 +238,13 @@ export function renderStaff(host, notes, opts = {}) {
         }
       }
     },
-    // Cursor at an arbitrary x between notes (for timed play).
+    // Cursor at an arbitrary x between notes, for timed play. It's moved
+    // every frame, so it doesn't glide (that would make it lag the beat), and
+    // it shows the "now" line.
     cursorX(nx) {
       cursor.style.display = '';
-      cursor.setAttribute('x', nx - SP * 0.6);
+      cursor.classList.add('live');
+      moveCursor(nx);
     },
     xOf(i) {
       return Number(noteEls[i]?.dataset.x);

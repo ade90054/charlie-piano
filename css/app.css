@@ -53,6 +53,7 @@
   --blue: #4aa8e8;
 }
 :root[data-theme='dark'] .staff .cursor { fill: color-mix(in srgb, var(--yellow) 22%, transparent); }
+:root[data-theme='dark'] .staff .cursor .now { stroke: var(--yellow); opacity: 0.6; }
 [data-theme='dark']:root[data-bg='sky'] { --bg: #111a26; --glow: #1c3350; }
 [data-theme='dark']:root[data-bg='mint'] { --bg: #0f1e18; --glow: #1b3a2c; }
 [data-theme='dark']:root[data-bg='peach'] { --bg: #221713; --glow: #45291c; }
@@ -299,7 +300,10 @@ body.fullscreen #nav { display: none; }
 .staff .glyph { font-family: 'Bravura'; font-size: 40px; fill: var(--staff-ink); }
 .staff .finger { font-size: 13px; font-weight: 1000; fill: var(--blue); text-anchor: middle; }
 .staff .name { font-size: 15px; font-weight: 1000; text-anchor: middle; }
-.staff .cursor { fill: color-mix(in srgb, var(--yellow) 40%, transparent); transition: x 0.15s; }
+.staff .cursor { fill: color-mix(in srgb, var(--yellow) 40%, transparent); transition: transform 0.15s; }
+.staff .cursor.live { transition: none; }
+.staff .cursor .now { display: none; stroke: color-mix(in srgb, var(--orange) 75%, var(--ink)); stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; }
+.staff .cursor.live .now { display: inline; }
 .staff .note.ok .head { fill: var(--ok) !important; }
 .staff .note.good .head { fill: #e9a400 !important; }
 .staff .note.bad .head { fill: var(--bad) !important; }

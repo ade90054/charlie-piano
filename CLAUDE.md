@@ -1,11 +1,11 @@
 # Charlie - Piano Man
 
-James's piano tutor for his 8-year-old son. It's an installable web app (PWA) for an Android phone or tablet. It listens to the piano through the microphone or a USB MIDI cable, checks the notes and leads him through a fixed, game-like learning path. The approved plan is in `C:\Users\James\.claude\plans\i-d-like-to-make-humble-cocoa.md`.
+A piano tutor for young children. It's an installable web app (PWA) for an Android phone or tablet. It listens to the piano through the microphone or a USB MIDI cable, checks the notes and leads the player through a fixed, game-like learning path.
 
 ## Decisions
 - Vanilla JS ES modules with no build step and no npm. Node isn't installed. Served as static files; the microphone needs HTTPS, except on localhost.
 - Every played note goes through `js/input/input.js`. Screens never touch Web MIDI or getUserMedia directly. This keeps the later Android APK routes open: a Trusted Web Activity via Bubblewrap first, Capacitor or native later.
-- James doesn't know whether the keyboard has MIDI, so the app uses MIDI when it's plugged in and the microphone otherwise. Tapping the on-screen keyboard always works.
+- Not every keyboard has MIDI, so the app uses MIDI when it's plugged in and the microphone otherwise. Tapping the on-screen keyboard always works.
 - Progress is stored on the device in localStorage `charlie.v1` (`js/store.js`). There is no server. Song requests will be listed in a PIN-protected Grown-ups area.
 - **Song content must be public domain or written for the app.** No copyrighted chart or musical-theatre songs; those go through the request list.
 - Fonts are bundled under the SIL OFL: Bravura (music glyphs, SMuFL) and Nunito.
@@ -35,5 +35,5 @@ James's piano tutor for his 8-year-old son. It's an installable web app (PWA) fo
 - Lesson nodes bob, so click them with `force=True` in Playwright.
 
 ## Git
-- Use the personal identity (James, ade90054@users.noreply.github.com), set in the repo's local config.
-- Commit only when James asks. James pushes himself.
+- Use the personal GitHub identity set in the repo's local config.
+- Commit and push only when asked. Every push to `main` updates the live site on GitHub Pages.

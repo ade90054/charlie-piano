@@ -1,36 +1,13 @@
-// "Charlie", the Piano Man: a friendly round character in a top hat with a
-// piano-key bow tie. He talks in a speech bubble and changes mood.
+// "Charlie", the Piano Man: the character from the artwork in art/ (made
+// into img/charlie.webp by tools/make_mascot.py). He talks in a speech bubble.
+// It's one picture, so moods are shown by movement: a tilt when thinking, a
+// wobble for "oops", a bounce for "wow", a bob while talking.
 
+const ART = new URL('../../img/charlie.webp', import.meta.url).href;
 const SVG = `
-<svg viewBox="0 0 120 130" class="mascot-svg" aria-hidden="true">
-  <g class="body">
-    <ellipse cx="60" cy="122" rx="30" ry="5" class="shadow"/>
-    <circle cx="60" cy="72" r="40" class="face"/>
-    <ellipse cx="34" cy="84" rx="7" ry="5" class="cheek"/>
-    <ellipse cx="86" cy="84" rx="7" ry="5" class="cheek"/>
-    <g class="eyes">
-      <g class="eye l"><ellipse cx="45" cy="66" rx="7" ry="9" fill="#fff"/><circle cx="46" cy="68" r="4.5" class="pupil"/><circle cx="47.5" cy="66" r="1.5" fill="#fff"/></g>
-      <g class="eye r"><ellipse cx="75" cy="66" rx="7" ry="9" fill="#fff"/><circle cx="76" cy="68" r="4.5" class="pupil"/><circle cx="77.5" cy="66" r="1.5" fill="#fff"/></g>
-    </g>
-    <path class="brow l" d="M37 52 Q45 47 52 52"/>
-    <path class="brow r" d="M68 52 Q75 47 83 52"/>
-    <path class="mouth happy" d="M44 86 Q60 102 76 86 Q60 94 44 86Z"/>
-    <ellipse class="mouth wow" cx="60" cy="92" rx="7" ry="9"/>
-    <path class="mouth think" d="M48 92 Q60 88 72 94"/>
-    <path class="mouth oops" d="M46 96 Q60 86 74 96"/>
-    <g class="tie">
-      <path d="M60 116 L42 107 L42 125 Z M60 116 L78 107 L78 125 Z" class="tie-bow"/>
-      <rect x="47" y="110" width="4" height="9" fill="#222"/><rect x="69" y="110" width="4" height="9" fill="#222"/>
-      <circle cx="60" cy="116" r="4" class="tie-knot"/>
-    </g>
-    <g class="hat">
-      <rect x="28" y="30" width="64" height="7" rx="3.5" class="hat-brim"/>
-      <rect x="38" y="4" width="44" height="28" rx="4" class="hat-top"/>
-      <rect x="38" y="22" width="44" height="6" class="hat-band"/>
-      <text x="74" y="19" class="hat-note">♪</text>
-    </g>
-  </g>
-</svg>`;
+<div class="mascot-svg mascot-art" aria-hidden="true">
+  <img class="body" src="${ART}" alt="" draggable="false">
+</div>`;
 
 export function createMascot(host, { size = 'md' } = {}) {
   const wrap = document.createElement('div');

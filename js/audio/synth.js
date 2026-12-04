@@ -74,18 +74,32 @@ export function playNote(midi, { at = 0, dur = 0.6, vel = 0.8 } = {}) {
   return end;
 }
 
-export function click(at = 0, accent = false) {
-  const c = audioContext();
+// Metronome tick: a short burst of filtered noise, like a woodblock. It has no
+// pitch, so the microphone's note tracker never takes it for a played note and
+// the clicks can keep going while the player plays along. c and dest are for tests.
+const noiseBuffers = new WeakMap();
+export function click(at = 0, accent = false, c = audioContext(), dest = master) {
   const t = Math.max(c.currentTime, at || c.currentTime);
-  const o = c.createOscillator();
+  if (!noiseBuffers.has(c)) {
+    const buf = c.createBuffer(1, Math.round(c.sampleRate * 0.08), c.sampleRate);
+    const d = buf.getChannelData(0);
+    let s = 12345;
+    for (let i = 0; i < d.length; i++) d[i] = (s = (s * 16807) % 2147483647) / 1073741823.5 - 1;
+    noiseBuffers.set(c, buf);
+  }
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffers.get(c);
+  const band = c.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = accent ? 2600 : 1900;
+  band.Q.value = 1.2;
   const g = c.createGain();
-  o.frequency.value = accent ? 1600 : 1100;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.5, t + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  o.connect(g).connect(master);
-  o.start(t);
-  o.stop(t + 0.06);
+  g.gain.exponentialRampToValueAtTime(accent ? 1.6 : 1.1, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  src.connect(band).connect(g).connect(dest);
+  src.start(t);
+  src.stop(t + 0.08);
 }
 
 // Plays a sequence. notes: [{midi, beats}] or [{midis:[..], beats}].

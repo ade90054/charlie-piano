@@ -91,7 +91,7 @@ export class NoteTracker {
     this.hopBuf = new Float32Array(this.hop);
     this.hopFill = 0;
     this.active = null;                  // {midi, peak}
-    this.pending = null;                 // {time, tries}
+    this.pending = null;                 // {time, tries, level, recentMax, last}
     this.candidate = null;               // {midi, count}
   }
 
@@ -151,7 +151,15 @@ export class NoteTracker {
 
     if (rising) {
       // A new strike. Look for its pitch once the window holds mostly new sound.
-      this.pending = { time: now - this.hop / this.sr, tries: 0, level, recentMax };
+      // A second rise straight after a note began (a metronome tick on top
+      // of it) belongs to the same strike, so it keeps the note's time. If no
+      // pitch was heard yet, the first rise was only a tick: start afresh.
+      if (this.pending && this.pending.heard && this.pending.tries < 3) {
+        this.pending.level = Math.max(this.pending.level, level);
+        this.pending.last = null;
+      } else {
+        this.pending = { time: now - this.hop / this.sr, tries: 0, level, recentMax, last: null };
+      }
       this.candidate = null;
       return;
     }
@@ -169,12 +177,20 @@ export class NoteTracker {
         this.pending = null;
         return;
       }
+      // Two readings in a row must agree, so one muddled window (a note
+      // changing under a tick) can't produce a wrong note.
+      if (res) this.pending.heard = true;
+      if (res && res.midi !== this.pending.last) {
+        this.pending.last = res.midi;
+        if (this.pending.tries >= 6) this.pending = null;
+        return;
+      }
       if (res) {
         if (this.active) events.push({ type: 'noteoff', midi: this.active.midi, time: this.pending.time });
         this.active = { midi: res.midi, peak: Math.max(level, this.pending.level) };
         events.push({ type: 'noteon', midi: res.midi, time: this.pending.time, cents: res.cents, level });
         this.pending = null;
-      } else if (this.pending.tries >= 4) {
+      } else if (this.pending.tries >= 6) {
         this.pending = null;
       }
       return;

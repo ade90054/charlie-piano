@@ -11,7 +11,7 @@ A piano tutor for young children. It's an installable web app (PWA) for an Andro
 - Fonts are bundled under the SIL OFL: Bravura (music glyphs, SMuFL) and Nunito.
 
 ## Layout
-- `js/input/pitch.js` holds YIN pitch detection, `NoteTracker` (onsets → noteon/noteoff) and `matchExpected` (checks known chords from the spectrum). It's pure, and shared by `mic-worklet.js` and the tests. A ringing key only counts as played again when the sound gets clearly louder than the last ~170 ms, because real piano sustain swells and fades. The mic mute after the app's own sounds includes the speaker delay (`speakerDelayMs` in `synth.js`); on tablets this delay is 100–300 ms.
+- `js/input/pitch.js` holds YIN pitch detection, `NoteTracker` (onsets → noteon/noteoff) and `matchExpected` (checks known chords from the spectrum). It's pure, and shared by `mic-worklet.js` and the tests. A ringing key only counts as played again when the sound gets clearly louder than the last ~170 ms, because real piano sustain swells and fades. The mic mute after the app's own sounds includes the speaker delay (`speakerDelayMs` in `synth.js`); on tablets this delay is 100–300 ms. Metronome clicks are filtered noise with no pitch, so they keep playing while the mic listens and are never heard as notes; a new note needs two pitch readings in a row that agree.
 - `js/engine/judge.js` judges in wait mode and timing mode and is pure. `js/engine/exercise.js` holds the step types: talk, demo, find-key, read-note, melody, rhythm.
 - `js/ui/staff.js` is the SVG staff renderer, `keyboard.js` the on-screen keyboard and `mascot.js` the Charlie character.
 - `content/curriculum.json` holds units → lessons → steps. Note sequences are written like `"E4:1:3 D4:1:2 C4+E4+G4:2 r:1"` (note:beats:finger).

@@ -168,3 +168,32 @@ test('chord matcher accepts the right triad and rejects a wrong one', () => {
   assert(!matchExpected(mags, SR, size, [60, 63, 67]).all, 'C minor wrongly heard');
   assert(!matchExpected(mags, SR, size, [62, 65, 69]).all, 'D minor wrongly heard');
 });
+
+// The metronome's clicks, rendered by the real synth code.
+async function renderClicks(seconds, times) {
+  const { click } = await import('../../js/audio/synth.js');
+  const oc = new OfflineAudioContext(1, Math.round(seconds * SR), SR);
+  times.forEach((t, k) => click(t, k % 4 === 0, oc, oc.destination));
+  return (await oc.startRendering()).getChannelData(0);
+}
+
+test('metronome clicks are never heard as notes', async () => {
+  const beats = [...Array(12).keys()].map((k) => 0.2 + k * 0.5);
+  const s = await renderClicks(6.5, beats);
+  eq(track(s).filter((e) => e.type === 'noteon').length, 0);
+});
+
+test('notes played along with the clicks are all heard', async () => {
+  // Each note lands a little off its click, as a child's playing does.
+  const beats = [...Array(8).keys()].map((k) => 0.3 + k * 0.6);
+  const offs = [0, 0.03, -0.03, 0.06, -0.05, 0.01, 0.04, -0.02];
+  const tune = [60, 62, 64, 65, 67, 65, 64, 62];
+  const s = await renderClicks(5.6, beats);
+  beats.forEach((b, i) => mixAt(s, pianoTone(tune[i], 0.55, { amp: 0.25, seed: i + 20 }), b + offs[i]));
+  const on = track(s).filter((e) => e.type === 'noteon');
+  eq(on.map((e) => e.midi), tune);
+  on.forEach((e, i) => {
+    const real = beats[i] + offs[i];
+    assert(Math.abs(e.time - real) < 0.06, `note ${i} at ${e.time.toFixed(3)}s, played at ${real.toFixed(3)}`);
+  });
+});

@@ -1,6 +1,6 @@
 // Offline support: tries the network first (so updates arrive), and falls
 // back to the cached copy when there's no connection.
-const CACHE = 'charlie-v3';
+const CACHE = 'charlie-v4';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'fonts/Bravura.woff2', 'fonts/Nunito.ttf', 'content/curriculum.json',

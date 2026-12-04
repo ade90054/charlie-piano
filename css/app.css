@@ -317,7 +317,7 @@ body.fullscreen #nav { display: none; }
 
 /* ---------- rhythm ---------- */
 .drum {
-  width: 120px; height: 120px; border-radius: 50%; border: 0; color: #fff; font-weight: 1000; font-size: 22px;
+  flex: none; width: 120px; height: 120px; border-radius: 50%; border: 0; color: #fff; font-weight: 1000; font-size: 22px;
   background: radial-gradient(circle at 40% 35%, #ff8a8d, var(--red)); box-shadow: 0 8px 0 #c43c41; touch-action: none;
 }
 .drum.hit { animation: drumhit 0.15s; }
@@ -416,7 +416,11 @@ body.fullscreen #nav { display: none; }
   .staff { height: 30dvh; }
   .staff.flashcard { height: 34dvh; }
   .staff.fit { max-height: 30dvh; }
-  .drum { width: 110px; height: 110px; }
+  /* Rhythm: the drum sits beside the rhythm line, not under it. */
+  .stage:has(> .drum) { flex-direction: row; gap: 24px; }
+  .stage:has(> .drum) > div:first-child { flex: 1; min-width: 0; }
+  .drum { width: min(110px, 26dvh); height: min(110px, 26dvh); }
+  .drum.counting { font-size: 44px; }
   .hand { width: auto; height: 34dvh; }
   /* A talking step with nothing else on stage: Charlie beside his words, centred. */
   .lesson-main:has(.stage:empty) .mascot-spot { flex: 1; flex-direction: row; }

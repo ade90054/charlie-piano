@@ -361,10 +361,10 @@ async function rhythm(step, ctx) {
     const ac = audioContext();
     const audioStart = ac.currentTime + 0.4;
     const perfStart = performance.now() + 400 + speakerDelayMs();
-    const micMode = input.primary === 'mic';
-    const clicksThrough = micMode ? countIn : countIn + Math.ceil(total);
-    for (let k = 0; k < clicksThrough; k++) click(audioStart + (k * beatMs) / 1000, k % 4 === 0);
-    if (micMode) input.muteMic(400 + speakerDelayMs() + countIn * beatMs - 120);
+    // The clicks keep going while he plays, with the microphone too: they
+    // have no pitch, so the mic never takes one for a played note.
+    const beats = countIn + Math.ceil(total);
+    for (let k = 0; k < beats; k++) click(audioStart + (k * beatMs) / 1000, k % 4 === 0);
     const firstBeat = perfStart + countIn * beatMs;
     const expected = ons.map((b) => firstBeat + b * beatMs);
     const taps = [];

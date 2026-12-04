@@ -85,6 +85,9 @@ export class NoteTracker {
     this.samples = 0;                    // decimated samples seen
     this.floor = 0.002;
     this.prevHop = 0;
+    this.recent = new Float32Array(8); // last ~170 ms of hop levels
+    this.recentAt = 0;
+    this.restrike = opts.restrike ?? 1.3;
     this.hopBuf = new Float32Array(this.hop);
     this.hopFill = 0;
     this.active = null;                  // {midi, peak}
@@ -137,6 +140,10 @@ export class NoteTracker {
     const level = rms(this.hopBuf);
     const rising = level > this.prevHop * 1.6 && level > this.floor * 5 && level > this.minLevel;
     this.prevHop = level;
+    let recentMax = 0;
+    for (let i = 0; i < this.recent.length; i++) recentMax = Math.max(recentMax, this.recent[i]);
+    this.recent[this.recentAt] = level;
+    this.recentAt = (this.recentAt + 1) % this.recent.length;
 
     if (!this.active && !this.pending) {
       this.floor = Math.max(1e-4, this.floor * 0.97 + level * 0.03);
@@ -144,14 +151,24 @@ export class NoteTracker {
 
     if (rising) {
       // A new strike. Look for its pitch once the window holds mostly new sound.
-      this.pending = { time: now - this.hop / this.sr, tries: 0, level };
+      this.pending = { time: now - this.hop / this.sr, tries: 0, level, recentMax };
       this.candidate = null;
       return;
     }
 
     if (this.pending) {
       this.pending.tries++;
+      this.pending.level = Math.max(this.pending.level, level);
       const res = this._midiOf(yin(this._linear(), this.sr, { minF: 60 }));
+      // The key that is already ringing only counts as played again when the
+      // sound gets clearly louder than anything in the last ~170 ms.
+      // A piano's sustain swells and fades as it dies away (its strings beat
+      // against each other), and each swell is a little quieter than the last.
+      if (res && this.active && res.midi % 12 === this.active.midi % 12 &&
+          this.pending.level < this.pending.recentMax * this.restrike) {
+        this.pending = null;
+        return;
+      }
       if (res) {
         if (this.active) events.push({ type: 'noteoff', midi: this.active.midi, time: this.pending.time });
         this.active = { midi: res.midi, peak: Math.max(level, this.pending.level) };

@@ -23,6 +23,20 @@ export async function unlockAudio() {
   if (c.state !== 'running') await c.resume();
 }
 
+// How late the speaker plays what the app schedules, in ms. On tablets and
+// phones this can be 100-300 ms, so the microphone must stay muted that much
+// longer or it hears the tail of the app's own sound as a new note.
+export function speakerDelayMs() {
+  const c = audioContext();
+  return ((c.outputLatency || 0) + (c.baseLatency || 0)) * 1000;
+}
+
+// Mutes the microphone while the app's sound plays, plus the speaker delay
+// and a little room echo.
+function muteWhileSounding(ms) {
+  input.muteMic(ms + speakerDelayMs() + 150);
+}
+
 const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 // Additive voice: a few slightly inharmonic partials with a fast attack and a
@@ -56,7 +70,7 @@ export function playNote(midi, { at = 0, dur = 0.6, vel = 0.8 } = {}) {
     o.stop(end);
   });
   const ms = (t - c.currentTime + Math.max(dur + 0.3, decay)) * 1000;
-  input.muteMic(ms);
+  muteWhileSounding(ms);
   return end;
 }
 
@@ -90,7 +104,7 @@ export function playSequence(notes, { bpm = 90, onNote } = {}) {
     t += n.beats * spb;
   });
   const total = (t - start) * 1000 + 150;
-  input.muteMic(total + 600);
+  muteWhileSounding(total + 450);
   let cancel;
   const done = new Promise((resolve) => {
     const end = setTimeout(resolve, total);
@@ -122,7 +136,7 @@ export function chime(good = true) {
     o.start(s);
     o.stop(s + 0.32);
   });
-  input.muteMic(500);
+  muteWhileSounding(450);
 }
 
 export function fanfare() {

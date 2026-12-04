@@ -4,7 +4,7 @@
   "description": "Learn the piano, one game at a time.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#fff8e7",
   "theme_color": "#ffca3a",

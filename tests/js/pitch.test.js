@@ -78,6 +78,66 @@ test('tracker separates a melody, including repeated notes', () => {
   });
 });
 
+// A real piano note left to ring: two slightly detuned strings, so the sound
+// swells and fades as it dies away, over a long sustain.
+function ringingTone(midi, seconds, { amp = 0.3, detune = 1.8, decay = 0.7 } = {}) {
+  const f = midiToFreq(midi);
+  const out = new Float32Array(Math.round(seconds * SR));
+  const partials = [1, 0.6, 0.35, 0.2, 0.12];
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const env = Math.min(1, t / 0.004) * Math.exp(-t * decay);
+    let v = 0;
+    partials.forEach((a, k) => {
+      const h = k + 1;
+      v += a * Math.sin(2 * Math.PI * f * h * t) + 0.7 * a * Math.sin(2 * Math.PI * (f + detune) * h * t + k);
+    });
+    out[i] = (amp * env * v) / 3;
+  }
+  return out;
+}
+
+// The app's "well done" chime (synth.js chime): three quick high notes.
+function chimeSound(seconds) {
+  const out = new Float32Array(Math.round(seconds * SR));
+  [84, 88, 91].forEach((m, k) => {
+    const f = midiToFreq(m);
+    const start = Math.round(k * 0.07 * SR);
+    for (let i = start; i < out.length; i++) {
+      const t = (i - start) / SR;
+      const tri = (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * f * t));
+      out[i] += 0.12 * Math.min(1, t / 0.01) * Math.exp(-t * 15) * tri;
+    }
+  });
+  return out;
+}
+
+function mixAt(base, add, at) {
+  const o = Math.round(at * SR);
+  for (let i = 0; i < add.length && o + i < base.length; i++) base[o + i] += add[i];
+  return base;
+}
+
+test('a ringing note is not heard again as it dies away, or under the chime', () => {
+  // Low C rings for 3 s; the chime plays at 0.5 s (late, as a tablet speaker
+  // does); then a high C is played over the dying low note.
+  const s = concat([silence(0.2), ringingTone(48, 3, { detune: 8, decay: 0.6 })]);
+  mixAt(s, chimeSound(0.5), 0.7);
+  mixAt(s, pianoTone(84, 0.6, { amp: 0.25 }), 2.0);
+  const on = track(s).filter((e) => e.type === 'noteon').map((e) => e.midi);
+  const lowAgain = on.slice(1).filter((m) => m % 12 === 0 && m < 72);
+  eq(on[0], 48, 'first note');
+  eq(lowAgain, [], `the low note was heard again: ${on}`);
+  assert(on.includes(84), `the high C was missed: ${on}`);
+});
+
+test('a key struck again while still ringing counts again', () => {
+  const s = concat([silence(0.2), ringingTone(55, 2.4, { detune: 8 })]);
+  mixAt(s, ringingTone(55, 1.4, { detune: 8 }), 1.2);
+  const on = track(s).filter((e) => e.type === 'noteon').map((e) => e.midi);
+  eq(on, [55, 55]);
+});
+
 test('tracker stays quiet on silence and low noise', () => {
   const noise = new Float32Array(SR);
   let s = 7;

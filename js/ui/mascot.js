@@ -1,21 +1,41 @@
-// "Charlie", the Piano Man: the character from the artwork in art/ (made
-// into img/charlie.webp by tools/make_mascot.py). He talks in a speech bubble.
-// It's one picture, so moods are shown by movement: a tilt when thinking, a
-// wobble for "oops", a bounce for "wow", a bob while talking.
+// "Charlie", the Piano Man: the character from the artwork in art/, made into
+// img/charlie*.webp by tools/make_mascot.py. He talks in a speech bubble and
+// has a picture for each mood:
+//   happy  thumbs up (resting)       think  hand on chin (hints, "nearly")
+//   talk   talking (while he speaks) oops   hand on head (a wrong note)
+//   wow    arms up (cheering)
+// All the pictures are in the page at once and the mood class picks which
+// one shows, so changing mood is instant.
 
-const ART = new URL('../../img/charlie.webp', import.meta.url).href;
-const SVG = `
+const POSES = {
+  happy: 'charlie',
+  talk: 'charlie-talking',
+  think: 'charlie-thinking',
+  oops: 'charlie-oops',
+  wow: 'charlie-wow',
+};
+const url = (f) => new URL(`../../img/${f}.webp`, import.meta.url).href;
+const ART = `
 <div class="mascot-svg mascot-art" aria-hidden="true">
-  <img class="body" src="${ART}" alt="" draggable="false">
+  <div class="body">${Object.entries(POSES)
+    .map(([m, f]) => `<img class="pose pose-${m}" src="${url(f)}" alt="" draggable="false">`)
+    .join('')}</div>
 </div>`;
+
+// How long he looks as if he's talking: longer sentences take longer to say.
+function talkMs(html) {
+  const words = html.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length;
+  return Math.min(4000, Math.max(1200, words * 320));
+}
 
 export function createMascot(host, { size = 'md' } = {}) {
   const wrap = document.createElement('div');
   wrap.className = `mascot ${size} mood-happy`;
-  wrap.innerHTML = `${SVG}<div class="bubble" hidden></div>`;
+  wrap.innerHTML = `${ART}<div class="bubble" hidden></div>`;
   host.appendChild(wrap);
   const bubble = wrap.querySelector('.bubble');
   let moodTimer = null;
+  let talkTimer = null;
 
   const api = {
     el: wrap,
@@ -26,6 +46,8 @@ export function createMascot(host, { size = 'md' } = {}) {
     },
     say(text, mood) {
       if (mood) api.mood(mood);
+      clearTimeout(talkTimer);
+      wrap.classList.remove('speaking');
       if (!text) {
         bubble.hidden = true;
         return;
@@ -38,6 +60,10 @@ export function createMascot(host, { size = 'md' } = {}) {
       wrap.classList.remove('talk');
       void wrap.offsetWidth;
       wrap.classList.add('talk');
+      // The talking picture shows only in his everyday mood; thinking, oops
+      // and wow have their own faces.
+      wrap.classList.add('speaking');
+      talkTimer = setTimeout(() => wrap.classList.remove('speaking'), talkMs(text));
     },
     cheer() {
       api.mood('wow', 1200);

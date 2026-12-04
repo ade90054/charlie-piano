@@ -198,19 +198,20 @@ body.fullscreen #nav { display: none; }
 
 /* ---------- mascot ---------- */
 .mascot { position: relative; display: inline-flex; align-items: center; }
-.mascot-svg { width: 90px; height: 120px; flex: none; overflow: visible; }
-.mascot.sm .mascot-svg { width: 48px; height: 64px; }
-.mascot.lg .mascot-svg { width: 135px; height: 180px; }
-/* The picture: moods are shown by movement, since it's a single image. */
-.mascot-art { display: grid; place-items: end center; transition: transform 0.25s ease-out; transform-origin: 50% 100%; }
-.mascot-art img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
-:root[data-theme='dark'] .mascot-art img { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.12)); }
+.mascot-svg { width: 105px; height: 120px; flex: none; overflow: visible; }
+.mascot.sm .mascot-svg { width: 56px; height: 64px; }
+.mascot.lg .mascot-svg { width: 158px; height: 180px; }
+/* The pictures: one per mood, stacked, and the mood class shows one. */
+.mascot-art { display: grid; place-items: end center; }
+.mascot-art .body { position: relative; width: 100%; height: 100%; }
+.mascot-art .pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity 0.12s; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
+:root[data-theme='dark'] .mascot-art .pose { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.12)); }
+.mood-happy:not(.speaking) .pose-happy, .mood-happy.speaking .pose-talk,
+.mood-think .pose-think, .mood-oops .pose-oops, .mood-wow .pose-wow { opacity: 1; }
 .mascot .body { transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
 .mascot.talk .body { animation: talk 0.5s ease-in-out 2, breathe 3s 1s ease-in-out infinite; }
 .mascot.jump .body { animation: jump 0.6s ease-out; }
-.mood-think .mascot-art { transform: rotate(-7deg); }
-.mood-oops .mascot-art { animation: wobble 0.45s ease-in-out 2; }
-.mood-wow .mascot-art { transform: scale(1.08); }
+.mood-oops .mascot-art { animation: shake 0.3s ease-in-out 2; }
 .bubble {
   position: relative; margin-left: 12px; background: var(--card); border: 2px solid var(--line); border-radius: 18px;
   padding: 10px 14px; font-weight: 700; font-size: 18px; line-height: 1.3; box-shadow: var(--shadow); max-width: 520px;
@@ -235,7 +236,7 @@ body.fullscreen #nav { display: none; }
 .lesson .mascot-spot { min-height: 110px; align-items: center; }
 .lesson-main:has(.stage:empty) .mascot-spot { flex: 1; flex-direction: column; justify-content: center; align-items: center; }
 .lesson-main:has(.stage:empty) .mascot { flex-direction: column; gap: 14px; }
-.lesson-main:has(.stage:empty) .mascot-svg { width: 135px; height: 180px; }
+.lesson-main:has(.stage:empty) .mascot-svg { width: 158px; height: 180px; }
 .lesson-main:has(.stage:empty) .bubble { margin-left: 0; text-align: center; font-size: 22px; }
 .lesson-main:has(.stage:empty) .bubble::before { left: 50%; top: -10px; margin: 0 0 0 -9px; border: 9px solid transparent; border-bottom-color: var(--line); border-top: 0; }
 .lesson-main:has(.stage:empty) .stage { display: none; }
@@ -377,7 +378,7 @@ body.fullscreen #nav { display: none; }
 /* ---------- layouts for wider and landscape screens ---------- */
 @media (min-width: 700px) {
   .bubble { font-size: 21px; }
-  .lesson .mascot-svg { width: 105px; height: 140px; }
+  .lesson .mascot-svg { width: 123px; height: 140px; }
   .staff { height: clamp(160px, 26dvh, 280px); }
   .staff.flashcard { height: clamp(200px, 30dvh, 360px); }
   .kb-spot { height: clamp(180px, 30dvh, 340px); }
@@ -398,7 +399,7 @@ body.fullscreen #nav { display: none; }
   .lesson > .actions:empty { padding: 0; }
   .lesson > .kb-spot { grid-column: 1 / -1; grid-row: 3; }
   .lesson .mascot-spot { min-height: 0; flex: 0 1 34%; }
-  .lesson .mascot-svg { width: 60px; height: 80px; }
+  .lesson .mascot-svg { width: 70px; height: 80px; }
   .lesson .stage { align-self: stretch; gap: 4px; }
   .staff { height: 30dvh; }
   .staff.flashcard { height: 34dvh; }
@@ -412,7 +413,7 @@ body.fullscreen #nav { display: none; }
   /* A talking step with nothing else on stage: Charlie beside his words, centred. */
   .lesson-main:has(.stage:empty) .mascot-spot { flex: 1; flex-direction: row; }
   .lesson-main:has(.stage:empty) .mascot { flex-direction: row; gap: 0; }
-  .lesson-main:has(.stage:empty) .mascot-svg { width: 90px; height: 120px; }
+  .lesson-main:has(.stage:empty) .mascot-svg { width: 105px; height: 120px; }
   .lesson-main:has(.stage:empty) .bubble { margin-left: 12px; text-align: left; font-size: 19px; }
   .lesson-main:has(.stage:empty) .bubble::before { left: -10px; top: 50%; margin: -9px 0 0; border: 9px solid transparent; border-right-color: var(--line); border-left: 0; }
 

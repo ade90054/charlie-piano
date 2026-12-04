@@ -238,3 +238,17 @@ test('people talking are not heard as notes', () => {
   }
   assert(heard <= 2, `${heard} notes heard in 36 spoken syllables`);
 });
+
+test('the button tap sound is short, soft and never heard as a note', async () => {
+  const { tapSound, TAP_VOLUME } = await import('../../js/audio/synth.js');
+  const oc = new OfflineAudioContext(1, Math.round(0.6 * SR), SR);
+  tapSound(oc, oc.destination);
+  const s = (await oc.startRendering()).getChannelData(0);
+  let peak = 0, last = 0;
+  s.forEach((v, i) => { if (Math.abs(v) > peak) peak = Math.abs(v); if (Math.abs(v) > 0.002) last = i; });
+  assert(peak > 0.02 && peak <= TAP_VOLUME * 1.6, `peak ${peak.toFixed(3)}`);
+  assert(last / SR < 0.2, `still sounding at ${(last / SR).toFixed(2)} s`);
+  // Too short for the tracker's steadiness check, so it can't become a note.
+  const padded = concat([silence(0.2), s]);
+  eq(track(padded).filter((e) => e.type === 'noteon').length, 0);
+});

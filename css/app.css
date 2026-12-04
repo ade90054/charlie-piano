@@ -75,6 +75,7 @@ h1, h2, h3 { margin: 0; font-weight: 900; }
 h3 { margin: 22px 4px 10px; font-size: 18px; }
 
 #app { height: calc(100dvh - var(--nav-h)); overflow-y: auto; overflow-x: hidden; }
+#app > .view { display: contents; } /* one per screen; see app.js */
 body.fullscreen #app { height: 100dvh; overflow: hidden; }
 body.fullscreen #nav { display: none; }
 
@@ -105,6 +106,7 @@ body.fullscreen #nav { display: none; }
 .btn.primary { background: var(--ok); color: #fff; }
 .btn.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
 .btn.small { padding: 8px 14px; font-size: 15px; min-height: 40px; }
+.btn.danger { background: var(--bad); color: #fff; }
 .btn.huge { font-size: 26px; padding: 18px 40px; border-radius: 24px; }
 .actions { display: flex; gap: 12px; justify-content: center; padding: 8px 16px; min-height: 70px; align-items: center; flex-wrap: wrap; }
 .actions.busy .btn { opacity: 0.4; pointer-events: none; }
@@ -369,6 +371,20 @@ body.fullscreen #nav { display: none; }
 .badge-icon { font-size: 34px; display: block; }
 .badge small { font-weight: 800; font-size: 12px; }
 .settings { display: flex; flex-direction: column; gap: 14px; }
+.settings .hint { margin: 0; color: var(--soft); font-weight: 700; }
+
+/* Confirmation box (a <dialog>), e.g. before resetting progress. */
+dialog.confirm {
+  border: 2px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink);
+  padding: 22px; max-width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+dialog.confirm[open] { animation: popin 0.2s ease-out; }
+dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog.confirm h2 { margin: 0 0 10px; font-size: 24px; }
+dialog.confirm p { margin: 0 0 10px; font-weight: 700; line-height: 1.4; }
+dialog.confirm .keep { color: var(--soft); }
+.confirm-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+.confirm-actions .btn { flex: 1 1 auto; }
 .switch { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 .switch input { width: 26px; height: 26px; accent-color: var(--ok); }
 .soon-card { text-align: center; padding: 30px 20px; margin-top: 30px; }

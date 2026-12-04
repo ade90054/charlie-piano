@@ -1,5 +1,5 @@
 // Settings, the last tab in the bottom bar. Changes apply straight away.
-import { get, update } from '../store.js';
+import { get, update, reset } from '../store.js';
 import { BACKGROUNDS, resolvedTheme } from '../theme.js';
 import { go } from '../app.js';
 
@@ -45,6 +45,21 @@ export function settingsScreen(root) {
           ).join('')}
           <button class="btn ghost open-setup">🎹 Set up my piano</button>
         </div>
+        <h3>Progress</h3>
+        <div class="card settings">
+          <p class="hint">Start again from the very first lesson. Your settings stay as they are.</p>
+          <button class="btn danger open-reset">🗑️ Reset all progress</button>
+        </div>
+        <dialog class="confirm" aria-labelledby="reset-title">
+          <h2 id="reset-title">Reset all progress?</h2>
+          <p>This wipes Charlie's stars, XP and level, his streak, his badges and his practice history.
+            It can't be undone.</p>
+          <p class="keep">Theme, colours and piano setup are kept.</p>
+          <div class="confirm-actions">
+            <button class="btn ghost cancel" autofocus>Keep my progress</button>
+            <button class="btn danger do-reset">Reset everything</button>
+          </div>
+        </dialog>
       </section>`;
 
     root.querySelectorAll('[data-mode]').forEach((b) => {
@@ -62,6 +77,16 @@ export function settingsScreen(root) {
     root.querySelectorAll('.switch input').forEach((cb) => {
       cb.onchange = () => update((st) => (st.settings[cb.dataset.k] = cb.checked));
     });
+    const dialog = root.querySelector('dialog.confirm');
+    root.querySelector('.open-reset').onclick = () => dialog.showModal();
+    root.querySelector('.cancel').onclick = () => dialog.close();
+    dialog.onclick = (e) => e.target === dialog && dialog.close(); // tap outside the box
+    root.querySelector('.do-reset').onclick = () => {
+      reset();
+      sessionStorage.removeItem('charlie.justDone');
+      dialog.close();
+      go('#path');
+    };
     root.querySelector('.open-setup').onclick = () => {
       sessionStorage.setItem('charlie.from', '#settings');
       go('#setup');

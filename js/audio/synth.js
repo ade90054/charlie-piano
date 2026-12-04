@@ -132,6 +132,28 @@ export function playSequence(notes, { bpm = 90, onNote } = {}) {
   return done;
 }
 
+// The little "bip-bip" when a button is tapped: two quick, soft, rising notes
+// (C6 then G6). Quiet, so it's cheerful rather than tiring. c and dest are for tests.
+export const TAP_VOLUME = 0.09;
+export function tapSound(c = audioContext(), dest = master) {
+  if (c === ctx && !settings().sound) return;
+  const t = c.currentTime + 0.005;
+  [[1046.5, 0], [1568, 0.045]].forEach(([f, d]) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t + d);
+    o.frequency.exponentialRampToValueAtTime(f * 1.03, t + d + 0.05); // a tiny upward lift
+    g.gain.setValueAtTime(0.0001, t + d);
+    g.gain.exponentialRampToValueAtTime(TAP_VOLUME, t + d + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.11);
+    o.connect(g).connect(dest);
+    o.start(t + d);
+    o.stop(t + d + 0.12);
+  });
+  if (c === ctx) muteWhileSounding(170);
+}
+
 export function chime(good = true) {
   if (!settings().sound) return;
   const c = audioContext();

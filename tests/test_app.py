@@ -134,3 +134,54 @@ def test_settings_change_theme_and_background(page, base_url):
     assert page.locator("#nav a[href='#settings']").get_attribute("class") == "on"
     page.click("#nav a[href='#path']")
     page.wait_for_selector(".path-screen")
+
+
+def test_reset_progress_asks_first_and_keeps_settings(page, base_url):
+    page.goto(base_url)
+    page.evaluate("""localStorage.setItem('charlie.v1', JSON.stringify({v:1, xp:120,
+        lessons:{u1l1:{stars:3}, u1l2:{stars:2}}, badges:{'first-lesson':'2026-12-01'},
+        settings:{setupDone:true, theme:'dark', bg:'mint'}}))""")
+    page.reload()
+    page.click(".go")
+    page.click("#nav a[href='#settings']")
+    # Changing your mind keeps everything.
+    page.click(".open-reset")
+    assert page.locator("dialog.confirm").is_visible()
+    page.click("dialog .cancel")
+    assert not page.locator("dialog.confirm").is_visible()
+    assert page.evaluate("window.__charlie.store()")["xp"] == 120
+    # Confirming wipes progress, keeps settings and goes back to the start of the path.
+    page.click(".open-reset")
+    page.click("dialog .do-reset")
+    page.wait_for_selector(".node-row.current .node[data-id='u1l1']")
+    state = page.evaluate("window.__charlie.store()")
+    assert state["xp"] == 0 and state["lessons"] == {} and state["badges"] == {}
+    assert state["settings"]["theme"] == "dark" and state["settings"]["bg"] == "mint"
+    assert state["settings"]["setupDone"] is True
+    # It's saved, not just in memory.
+    page.reload()
+    assert page.evaluate("JSON.parse(localStorage.getItem('charlie.v1')).xp") == 0
+
+
+def test_buttons_tap_sound_but_piano_keys_dont(page, base_url):
+    page.goto(base_url)
+    page.evaluate("localStorage.setItem('charlie.v1', JSON.stringify({v:1, settings:{setupDone:true}}))")
+    page.reload()
+    page.click(".go")
+    # Count tap sounds by watching the oscillators the app creates.
+    page.evaluate("""() => { window.__taps = 0;
+        const make = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function () { const o = make.call(this);
+            const setType = Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type').set;
+            Object.defineProperty(o, 'type', { set(v) { if (v === 'triangle') window.__taps++; setType.call(o, v); } });
+            return o; }; }""")
+    page.click("#nav a[href='#me']")
+    assert page.evaluate("window.__taps") == 2  # one bip-bip = two notes
+    page.click("#nav a[href='#settings']")
+    page.click("label.switch:first-child span")  # the label text toggles its checkbox: one sound
+    assert page.evaluate("window.__taps") == 6
+    page.click("#nav a[href='#path']")
+    page.click(".node.open", force=True)
+    before = page.evaluate("window.__taps")
+    page.locator(".kb .key").first.click()
+    assert page.evaluate("window.__taps") == before  # piano keys play a note, not the tap sound

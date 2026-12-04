@@ -16,6 +16,9 @@ A piano tutor for young children. It's an installable web app (PWA) for an Andro
 - `js/ui/staff.js` is the SVG staff renderer, `keyboard.js` the on-screen keyboard and `mascot.js` the Charlie character. Charlie has a picture per mood (happy, talk, think, oops, wow) in `img/charlie*.webp`, made from `art/` by `tools/make_mascot.py`, which puts every pose on the same frame so he doesn't jump when the pose changes. All poses are in the page and the mood class shows one; the talking pose shows while he speaks in his happy mood. `tools/make_icons.py` makes the app icons from the same artwork.
 - `content/curriculum.json` holds units → lessons → steps. Note sequences are written like `"E4:1:3 D4:1:2 C4+E4+G4:2 r:1"` (note:beats:finger).
 - Themes: `js/theme.js` sets `data-theme` (light/dark) and `data-bg` on `<html>`. Colours are CSS variables, with dark overrides under `:root[data-theme='dark']`. Never put `data-theme`/`data-bg` on other elements, because the CSS would match them. The piano keys keep real-piano colours in both themes. Settings live on `#settings`, the fifth tab in the bottom bar.
+- `js/app.js` gives every screen its own container (`#app > .view`, `display: contents`). Screens load asynchronously, so one that finishes after the user has moved on draws into a detached container; pass the screen's root as the second argument to `onLeave(fn, root)` so a late screen is cleaned up at once.
+- Every button, tab link and checkbox plays `tapSound()` (`synth.js`, volume `TAP_VOLUME`) from one click listener in `app.js`; the piano keys (`.kb`) and the rhythm drum (`.drum`) are left out. It obeys the App sounds setting.
+- Settings has a "Reset all progress" button behind a confirmation `<dialog>`; `store.reset()` keeps settings.
 - `sw.js` is network-first with a cache fallback. Add new files to `CORE` and bump `CACHE` when shipping.
 
 ## Status

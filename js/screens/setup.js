@@ -72,7 +72,7 @@ export async function setupScreen(root) {
   onLeave(() => {
     offs.forEach((f) => f());
     kb.destroy();
-  });
+  }, root);
 
   $('.connect-midi').onclick = async () => {
     await startMidi();

@@ -91,7 +91,7 @@ export async function lessonScreen(root, id) {
     kb.destroy();
   };
 
-  onLeave(leave);
+  onLeave(leave, root);
 
   $('.close').onclick = () => {
     if (confirm('Leave this lesson? You can start it again any time.')) {

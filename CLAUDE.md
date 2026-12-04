@@ -31,7 +31,7 @@ A piano tutor for young children. It's an installable web app (PWA) for an Andro
   - the real microphone worklet fed `tests/audio/c-d-e.wav` through Chromium's fake microphone.
 - To run the app locally: `.venv\Scripts\python tools\serve.py`, then open http://localhost:8020.
 - `window.__charlie.play(midi)` plays a note in tests.
-- Check UI at 390×844 and 844×390 (phone), 1280×800 and 800×1280 (tablet), and look at the screenshots. Short landscape screens (height ≤ 560px) have their own side-by-side lesson layout at the end of `css/app.css`.
+- Check UI at 390×844 and 844×390 (phone), 1280×800 and 800×1280 (tablet), and look at the screenshots. Short landscape screens (height ≤ 640px, which includes some tablets in fullscreen) have their own side-by-side lesson layout at the end of `css/app.css`; in any landscape view the rhythm drum sits beside the rhythm line. Also check 1000×600 and 1024×768.
 - Lesson nodes bob, so click them with `force=True` in Playwright.
 
 ## Git

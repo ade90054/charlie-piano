@@ -240,7 +240,7 @@ body.fullscreen #nav { display: none; }
 .lesson-main:has(.stage:empty) .bubble { margin-left: 0; text-align: center; font-size: 22px; }
 .lesson-main:has(.stage:empty) .bubble::before { left: 50%; top: -10px; margin: 0 0 0 -9px; border: 9px solid transparent; border-bottom-color: var(--line); border-top: 0; }
 .lesson-main:has(.stage:empty) .stage { display: none; }
-.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; }
 .fx { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: end center; padding-bottom: 8px; }
 .kb-spot { height: clamp(150px, 30dvh, 260px); padding: 0 6px calc(8px + env(safe-area-inset-bottom)); }
 .big-text { font-size: 56px; font-weight: 1000; letter-spacing: 0.1em; color: var(--purple); text-align: center; }
@@ -382,12 +382,18 @@ body.fullscreen #nav { display: none; }
   .staff { height: clamp(160px, 26dvh, 280px); }
   .staff.flashcard { height: clamp(200px, 30dvh, 360px); }
   .kb-spot { height: clamp(180px, 30dvh, 340px); }
-  .drum { width: 160px; height: 160px; }
+  .drum { width: min(160px, 22dvh); height: min(160px, 22dvh); }
 }
-/* Phones held sideways: too short to stack everything, so the lesson goes
+/* Phones and smaller tablets held sideways: too short to stack everything, so the lesson goes
    side by side: Charlie and his words on the left, the exercise in the
    middle, the buttons in a column on the right, the keyboard along the bottom. */
-@media (orientation: landscape) and (max-height: 560px) {
+/* Any landscape screen: the drum sits beside the rhythm line, not under it. */
+@media (orientation: landscape) {
+  .stage:has(> .drum) { flex-direction: row; gap: 32px; }
+  .stage:has(> .drum) > div:first-child { flex: 1; min-width: 0; max-width: 720px; }
+}
+
+@media (orientation: landscape) and (max-height: 640px) {
   .bubble { font-size: 16px; padding: 6px 12px; }
   .btn { min-height: 44px; padding: 8px 18px; }
   .kb-spot { height: 38dvh; }
@@ -404,9 +410,6 @@ body.fullscreen #nav { display: none; }
   .staff { height: 30dvh; }
   .staff.flashcard { height: 34dvh; }
   .staff.fit { max-height: 30dvh; }
-  /* Rhythm: the drum sits beside the rhythm line, not under it. */
-  .stage:has(> .drum) { flex-direction: row; gap: 24px; }
-  .stage:has(> .drum) > div:first-child { flex: 1; min-width: 0; }
   .drum { width: min(110px, 26dvh); height: min(110px, 26dvh); }
   .drum.counting { font-size: 44px; }
   .hand { width: auto; height: 34dvh; }

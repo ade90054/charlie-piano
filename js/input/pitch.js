@@ -88,11 +88,16 @@ export class NoteTracker {
     this.recent = new Float32Array(8); // last ~170 ms of hop levels
     this.recentAt = 0;
     this.restrike = opts.restrike ?? 1.3;
+    // A note must hold its pitch this steady (in semitones) over `steadyReads`
+    // readings in a row (~21 ms apart). A piano's pitch is fixed once a key is
+    // struck; a speaking voice glides, so it doesn't pass.
+    this.steady = opts.steady ?? 0.15;
+    this.steadyReads = opts.steadyReads ?? 4;
     this.hopBuf = new Float32Array(this.hop);
     this.hopFill = 0;
     this.active = null;                  // {midi, peak}
-    this.pending = null;                 // {time, tries, level, recentMax, last}
-    this.candidate = null;               // {midi, count}
+    this.pending = null;                 // {time, tries, level, recentMax, reads, heard}
+    this.candidate = null;               // {midi, reads}
   }
 
   setOptions(o) {
@@ -125,7 +130,16 @@ export class NoteTracker {
     const m = freqToMidi(res.freq, this.a4);
     const r = Math.round(m);
     if (Math.abs(m - r) > 0.4 || r < this.minMidi || r > this.maxMidi) return null;
-    return { midi: r, cents: Math.round((m - r) * 100) };
+    return { midi: r, m, cents: Math.round((m - r) * 100) };
+  }
+
+  // Do the latest readings agree on one note, with a pitch that holds still?
+  _isSteady(reads) {
+    if (reads.length < this.steadyReads) return false;
+    const last = reads.slice(-this.steadyReads);
+    if (last.some((r) => !r || r.midi !== last[0].midi)) return false;
+    const ms = last.map((r) => r.m);
+    return Math.max(...ms) - Math.min(...ms) <= this.steady;
   }
 
   _linear() {
@@ -156,9 +170,9 @@ export class NoteTracker {
       // pitch was heard yet, the first rise was only a tick: start afresh.
       if (this.pending && this.pending.heard && this.pending.tries < 3) {
         this.pending.level = Math.max(this.pending.level, level);
-        this.pending.last = null;
+        this.pending.reads = [];
       } else {
-        this.pending = { time: now - this.hop / this.sr, tries: 0, level, recentMax, last: null };
+        this.pending = { time: now - this.hop / this.sr, tries: 0, level, recentMax, reads: [] };
       }
       this.candidate = null;
       return;
@@ -177,20 +191,17 @@ export class NoteTracker {
         this.pending = null;
         return;
       }
-      // Two readings in a row must agree, so one muddled window (a note
-      // changing under a tick) can't produce a wrong note.
+      // Several readings in a row must agree on a steady pitch. That stops a
+      // muddled window (a note changing under a tick) giving a wrong note, and
+      // stops voices, whose pitch slides about, counting as notes.
       if (res) this.pending.heard = true;
-      if (res && res.midi !== this.pending.last) {
-        this.pending.last = res.midi;
-        if (this.pending.tries >= 6) this.pending = null;
-        return;
-      }
-      if (res) {
+      this.pending.reads.push(res);
+      if (this._isSteady(this.pending.reads)) {
         if (this.active) events.push({ type: 'noteoff', midi: this.active.midi, time: this.pending.time });
         this.active = { midi: res.midi, peak: Math.max(level, this.pending.level) };
         events.push({ type: 'noteon', midi: res.midi, time: this.pending.time, cents: res.cents, level });
         this.pending = null;
-      } else if (this.pending.tries >= 6) {
+      } else if (this.pending.tries >= 8) {
         this.pending = null;
       }
       return;
@@ -207,9 +218,9 @@ export class NoteTracker {
       // A different, steady pitch without a clear attack: a legato change.
       const res = this._midiOf(yin(this._linear(), this.sr, { minF: 60 }));
       if (res && res.midi !== this.active.midi && res.midi % 12 !== this.active.midi % 12) {
-        if (this.candidate && this.candidate.midi === res.midi) this.candidate.count++;
-        else this.candidate = { midi: res.midi, count: 1 };
-        if (this.candidate.count >= 3) {
+        if (this.candidate && this.candidate.midi === res.midi) this.candidate.reads.push(res);
+        else this.candidate = { midi: res.midi, reads: [res] };
+        if (this._isSteady(this.candidate.reads)) {
           const t = now - (2 * this.hop) / this.sr;
           events.push({ type: 'noteoff', midi: this.active.midi, time: t });
           events.push({ type: 'noteon', midi: res.midi, time: t, cents: res.cents, level });

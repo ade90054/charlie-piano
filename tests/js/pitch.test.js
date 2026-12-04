@@ -197,3 +197,44 @@ test('notes played along with the clicks are all heard', async () => {
     assert(Math.abs(e.time - real) < 0.06, `note ${i} at ${e.time.toFixed(3)}s, played at ${real.toFixed(3)}`);
   });
 });
+
+// Speech-like sound: vowels whose pitch glides as a speaking voice does, with
+// natural wobble and soft starts, in a man's, a woman's and a child's range.
+const VOWELS = [[730, 1090, 2440], [530, 1840, 2480], [270, 2290, 3010], [570, 840, 2410], [300, 870, 2240]];
+function speech(base, syllables, seed) {
+  let s = seed;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const parts = [];
+  for (let k = 0; k < syllables; k++) {
+    const fa = base * (1.15 - (0.3 * k) / syllables) * (0.9 + rnd() * 0.2);
+    const fb = fa * (0.8 + rnd() * 0.45);
+    const secs = 0.12 + rnd() * 0.25, F = VOWELS[Math.floor(rnd() * 5)];
+    const ramp = 0.03 + rnd() * 0.05, vib = 4 + rnd() * 3;
+    const out = new Float32Array(Math.round(secs * SR));
+    let ph = 0, jit = 0;
+    for (let i = 0; i < out.length; i++) {
+      const t = i / SR, x = t / secs;
+      jit = jit * 0.999 + (rnd() - 0.5) * 0.0016;
+      const f0 = (fa + (fb - fa) * x * x * (3 - 2 * x)) * (1 + 0.012 * Math.sin(2 * Math.PI * vib * t) + jit);
+      ph += f0 / SR;
+      let v = 0;
+      for (let h = 1; h * f0 < 4000; h++) {
+        let g = 0;
+        for (const Fk of F) { const B = 90 + Fk * 0.06; g += 1 / Math.sqrt((1 - (h * f0 / Fk) ** 2) ** 2 + ((h * f0 * B) / (Fk * Fk)) ** 2); }
+        v += (Math.sin(2 * Math.PI * h * ph) * g) / h ** 1.2;
+      }
+      const env = Math.min(1, t / ramp) * Math.min(1, (secs - t) / 0.05);
+      out[i] = (0.25 * env * v) / 12 + 0.01 * env * (rnd() - 0.5);
+    }
+    parts.push(out, silence(0.04 + rnd() * 0.12));
+  }
+  return concat(parts);
+}
+
+test('people talking are not heard as notes', () => {
+  let heard = 0;
+  for (const [base, seed] of [[115, 3], [205, 5], [280, 7]]) {
+    heard += track(speech(base, 12, seed)).filter((e) => e.type === 'noteon').length;
+  }
+  assert(heard <= 2, `${heard} notes heard in 36 spoken syllables`);
+});

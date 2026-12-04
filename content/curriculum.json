@@ -1,0 +1,156 @@
+{
+  "units": [
+    {
+      "id": "u1",
+      "title": "Piano Basics",
+      "blurb": "Meet the keys, find the notes and feel the beat",
+      "colour": "#ff595e",
+      "lessons": [
+        {
+          "id": "u1l1",
+          "title": "Hello, Piano!",
+          "icon": "👋",
+          "steps": [
+            { "type": "talk", "text": "Hi! I'm <b>Charlie the Piano Man</b>. Let's make some music together!", "mood": "wow", "button": "Hi Charlie!" },
+            { "type": "talk", "text": "A piano has <b>white keys</b> and <b>black keys</b>. Have a look at the keyboard at the bottom of the screen." },
+            { "type": "demo", "text": "Low sounds live on the <b>left</b>. High sounds live on the <b>right</b>. Listen!", "notes": "C3:1 E3:1 G3:1 C4:1 E4:1 G4:1 C5:2", "bpm": 120 },
+            { "type": "find-key", "rounds": [
+              { "prompt": "Play <b>any key</b> you like!", "want": { "any": true } },
+              { "prompt": "Now play a <b>LOW</b> key, on the left side 🐻", "want": { "range": [21, 59] }, "hint": ["C3", "D3", "E3"] },
+              { "prompt": "Now a <b>HIGH</b> key, on the right side 🐦", "want": { "range": [66, 108] }, "hint": ["G4", "A4", "B4", "C5"] },
+              { "prompt": "Low again! A big bear sound 🐻", "want": { "range": [21, 59] }, "hint": ["C3", "D3", "E3"] }
+            ] },
+            { "type": "talk", "text": "Brilliant! You're a piano player already! 🎉", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l2",
+          "title": "Black Key Families",
+          "icon": "🎹",
+          "steps": [
+            { "type": "talk", "text": "Look at the black keys. They come in little families: groups of <b>TWO</b> and groups of <b>THREE</b>.", "mark": ["C#3", "D#3", "F#3", "G#3", "A#3", "C#4", "D#4", "F#4", "G#4", "A#4"] },
+            { "type": "talk", "text": "These are the <b>twins</b>: two black keys side by side.", "mark": ["C#3", "D#3", "C#4", "D#4"] },
+            { "type": "talk", "text": "And these are the <b>triplets</b>: three black keys together.", "mark": ["F#3", "G#3", "A#3", "F#4", "G#4", "A#4"] },
+            { "type": "find-key", "rounds": [
+              { "prompt": "Play <b>both</b> keys of a group of <b>TWO</b> black keys.", "want": { "pcset": [1, 3] }, "hint": ["C#4", "D#4"] },
+              { "prompt": "Now play <b>all three</b> keys of a group of <b>THREE</b>.", "want": { "pcset": [6, 8, 10] }, "hint": ["F#4", "G#4", "A#4"] },
+              { "prompt": "Find another pair of twins and play them both!", "want": { "pcset": [1, 3] }, "hint": ["C#3", "D#3"] }
+            ] },
+            { "type": "talk", "text": "Those black key families are like signposts. They help you find every note on the piano!", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l3",
+          "title": "Finding C",
+          "icon": "🏠",
+          "steps": [
+            { "type": "talk", "text": "Here's a secret: <b>C</b> always lives just to the <b>left</b> of the two black keys.", "mark": ["C#3", "D#3", "C#4", "D#4"], "hint": ["C3", "C4", "C5"] },
+            { "type": "demo", "text": "All of these keys are called C. Listen: they sound like the same note, low and high!", "notes": "C3:1 C4:1 C5:2", "bpm": 90 },
+            { "type": "find-key", "rounds": [
+              { "prompt": "Play <b>any C</b>!", "want": { "pc": [0] }, "hint": ["C3", "C4", "C5"] },
+              { "prompt": "Find a <b>different C</b>!", "want": { "pc": [0] }, "hint": ["C3", "C4", "C5"] },
+              { "prompt": "One more C!", "want": { "pc": [0] }, "hint": ["C3", "C4", "C5"] }
+            ] },
+            { "type": "talk", "text": "The C in the very middle of the piano is called <b>Middle C</b>. It's home base for your hands!", "hint": ["C4"] },
+            { "type": "find-key", "rounds": [
+              { "prompt": "Play <b>Middle C</b>.", "want": { "notes": ["C4"] }, "hint": ["C4"] },
+              { "prompt": "Go up and play a <b>high C</b>.", "want": { "notes": ["C5", "C6", "C7"] }, "hint": ["C5"] },
+              { "prompt": "Back home to <b>Middle C</b>!", "want": { "notes": ["C4"] }, "hint": ["C4"] }
+            ] },
+            { "type": "talk", "text": "You can find C anywhere now! 🏠", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l4",
+          "title": "The Music Alphabet",
+          "icon": "🔤",
+          "steps": [
+            { "type": "talk", "text": "Music uses only <b>7 letters</b>: A B C D E F G. After G, it starts again at A!", "big": "A B C D E F G" },
+            { "type": "demo", "text": "Starting on C: C D E F G A B… and C again!", "notes": "C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 B4:1 C5:2", "bpm": 110, "labels": true },
+            { "type": "talk", "text": "<b>D</b> is in the middle of the two black keys, like a <b>D</b>og in its kennel. 🐶", "mark": ["C#4", "D#4"], "hint": ["D4"], "labels": true },
+            { "type": "talk", "text": "<b>E</b> is just to the right of the two black keys. <b>F</b> is just to the left of the three.", "mark": ["C#4", "D#4", "F#4", "G#4", "A#4"], "hint": ["E4", "F4"], "labels": true },
+            { "type": "find-key", "labels": true, "rounds": [
+              { "prompt": "Play any <b>D</b> 🐶", "want": { "pc": [2] }, "hint": ["D4"] },
+              { "prompt": "Play any <b>E</b>", "want": { "pc": [4] }, "hint": ["E4"] },
+              { "prompt": "Play any <b>F</b>", "want": { "pc": [5] }, "hint": ["F4"] },
+              { "prompt": "Play any <b>G</b>", "want": { "pc": [7] }, "hint": ["G4"] },
+              { "prompt": "Play any <b>A</b>", "want": { "pc": [9] }, "hint": ["A4"] },
+              { "prompt": "Play any <b>B</b>", "want": { "pc": [11] }, "hint": ["B4"] }
+            ] },
+            { "type": "find-key", "labels": false, "rounds": [
+              { "prompt": "No letters this time! Play a <b>D</b>.", "want": { "pc": [2] }, "hint": ["D4"], "big": "D" },
+              { "prompt": "Play an <b>F</b>.", "want": { "pc": [5] }, "hint": ["F4"], "big": "F" },
+              { "prompt": "Play an <b>E</b>.", "want": { "pc": [4] }, "hint": ["E4"], "big": "E" },
+              { "prompt": "Play a <b>C</b>.", "want": { "pc": [0] }, "hint": ["C4"], "big": "C" },
+              { "prompt": "Play a <b>G</b>.", "want": { "pc": [7] }, "hint": ["G4"], "big": "G" }
+            ] },
+            { "type": "talk", "text": "You know all the white keys now! 🔤", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l5",
+          "title": "Feel the Beat",
+          "icon": "🥁",
+          "steps": [
+            { "type": "talk", "text": "Music has a steady <b>beat</b>, like your heartbeat: ba-dum, ba-dum, ba-dum." },
+            { "type": "talk", "text": "This is a <b>quarter note</b>. It lasts <b>ONE</b> beat. Say <b>\"ta\"</b>!", "staff": "C5:1", "clef": "treble", "names": false },
+            { "type": "rhythm", "text": "Tap the drum (or play any key) on every note. Ta, ta, ta, ta!", "pattern": [1, 1, 1, 1, 1, 1, 1, 1], "bpm": 72 },
+            { "type": "talk", "text": "This is a <b>half note</b>. It's hollow, and lasts <b>TWO</b> beats. Say <b>\"ta-a\"</b>!", "staff": "C5:2", "names": false },
+            { "type": "rhythm", "text": "Tap once for each half note, then wait for the second beat. Ta-a, ta-a!", "pattern": [2, 2, 2, 2], "bpm": 80 },
+            { "type": "rhythm", "text": "Now a mix: ta, ta, ta-a!", "pattern": [1, 1, 2, 1, 1, 2], "bpm": 80 },
+            { "type": "talk", "text": "You've got rhythm! 🥁", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l6",
+          "title": "Finger Numbers",
+          "icon": "✋",
+          "steps": [
+            { "type": "talk", "text": "Your fingers have <b>numbers</b>! Your thumb is <b>1</b>, then 2, 3, 4… and your little finger is <b>5</b>.", "hand": "right" },
+            { "type": "talk", "text": "Both hands use the same numbers. Thumbs are always 1!", "hand": "both" },
+            { "type": "talk", "text": "Put your <b>right thumb on Middle C</b>. Let each finger rest on the next white key. This is called <b>C position</b>.", "hint": ["C4", "D4", "E4", "F4", "G4"], "fingers": { "60": 1, "62": 2, "64": 3, "65": 4, "67": 5 } },
+            { "type": "find-key", "rounds": [
+              { "prompt": "Play <b>C</b> with finger <b>1</b> (thumb)", "want": { "notes": ["C4"] }, "hint": ["C4"], "showHint": true, "fingers": [1] },
+              { "prompt": "Play <b>D</b> with finger <b>2</b>", "want": { "notes": ["D4"] }, "hint": ["D4"], "showHint": true, "fingers": [2] },
+              { "prompt": "Play <b>E</b> with finger <b>3</b>", "want": { "notes": ["E4"] }, "hint": ["E4"], "showHint": true, "fingers": [3] },
+              { "prompt": "Play <b>F</b> with finger <b>4</b>", "want": { "notes": ["F4"] }, "hint": ["F4"], "showHint": true, "fingers": [4] },
+              { "prompt": "Play <b>G</b> with finger <b>5</b> (little finger)", "want": { "notes": ["G4"] }, "hint": ["G4"], "showHint": true, "fingers": [5] }
+            ] },
+            { "type": "melody", "staff": false, "text": "Follow the glowing keys: walk up and back down!", "listenText": "Watch and listen: up the hill and down again!", "notes": "C4:1:1 D4:1:2 E4:1:3 F4:1:4 G4:1:5 F4:1:4 E4:1:3 D4:1:2 C4:2:1", "bpm": 100, "skill": "fingers" },
+            { "type": "talk", "text": "Great fingers! ✋", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l7",
+          "title": "Reading Music: C D E",
+          "icon": "🎼",
+          "steps": [
+            { "type": "talk", "text": "Music is written on <b>5 lines</b> called a <b>staff</b>. Notes sit on the lines or in the spaces between them.", "staff": "" },
+            { "type": "talk", "text": "This curly sign is the <b>treble clef</b>. Your right hand usually reads this staff.", "staff": "" },
+            { "type": "talk", "text": "<b>Middle C</b> sits on its own little line, just below the staff.", "staff": "C4:4", "hint": ["C4"] },
+            { "type": "talk", "text": "<b>D</b> hangs just under the bottom line. <b>E</b> sits right on the bottom line.", "staff": "C4:4 D4:4 E4:4", "hint": ["C4", "D4", "E4"] },
+            { "type": "read-note", "text": "Play the note you see!", "notes": "C4 D4 E4 D4 C4 E4", "names": true },
+            { "type": "read-note", "text": "No letters this time. You can do it!", "notes": "E4 C4 D4 E4 D4 C4 E4 C4", "names": false },
+            { "type": "talk", "text": "You're reading music! 🎼", "mood": "wow", "button": "Finish" }
+          ]
+        },
+        {
+          "id": "u1l8",
+          "title": "Song: Hot Cross Buns",
+          "icon": "🥯",
+          "song": true,
+          "steps": [
+            { "type": "talk", "text": "Time for your <b>first song</b>! <b>Hot Cross Buns</b> only uses E, D and C. Put your right hand in C position.", "hint": ["C4", "D4", "E4"], "fingers": { "60": 1, "62": 2, "64": 3 } },
+            { "type": "melody", "text": "Your turn! Follow the music and the glowing keys.", "notes": "E4:1:3 D4:1:2 C4:2:1 E4:1:3 D4:1:2 C4:2:1 C4:1:1 C4:1:1 D4:1:2 D4:1:2 E4:1:3 D4:1:2 C4:2:1", "bpm": 92, "skill": "song" },
+            { "type": "melody", "text": "Again, but this time <b>no glowing keys</b>. Read the music!", "notes": "E4:1 D4:1 C4:2 E4:1 D4:1 C4:2 C4:1 C4:1 D4:1 D4:1 E4:1 D4:1 C4:2", "bpm": 92, "listen": false, "hint": false, "skill": "song" },
+            { "type": "talk", "text": "You played a whole song! 🎉 You finished <b>Piano Basics</b>!", "mood": "wow", "button": "Finish" }
+          ]
+        }
+      ]
+    },
+    { "id": "u2", "title": "Simple Melodies", "blurb": "Play tunes in C position and read longer music", "colour": "#ff924c", "lessons": [] },
+    { "id": "u3", "title": "Chords", "blurb": "Major and minor chords and your left hand", "colour": "#8ac926", "lessons": [] },
+    { "id": "u4", "title": "Both Hands", "blurb": "Melody and accompaniment together", "colour": "#1982c4", "lessons": [] },
+    { "id": "u5", "title": "Musicianship", "blurb": "New hand positions, sharps and flats, bigger songs", "colour": "#6a4c93", "lessons": [] }
+  ]
+}

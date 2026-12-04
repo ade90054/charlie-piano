@@ -1,0 +1,39 @@
+# Charlie - Piano Man
+
+James's piano tutor for his 8-year-old son. It's an installable web app (PWA) for an Android phone or tablet. It listens to the piano through the microphone or a USB MIDI cable, checks the notes and leads him through a fixed, game-like learning path. The approved plan is in `C:\Users\James\.claude\plans\i-d-like-to-make-humble-cocoa.md`.
+
+## Decisions
+- Vanilla JS ES modules with no build step and no npm. Node isn't installed. Served as static files; the microphone needs HTTPS, except on localhost.
+- Every played note goes through `js/input/input.js`. Screens never touch Web MIDI or getUserMedia directly. This keeps the later Android APK routes open: a Trusted Web Activity via Bubblewrap first, Capacitor or native later.
+- James doesn't know whether the keyboard has MIDI, so the app uses MIDI when it's plugged in and the microphone otherwise. Tapping the on-screen keyboard always works.
+- Progress is stored on the device in localStorage `charlie.v1` (`js/store.js`). There is no server. Song requests will be listed in a PIN-protected Grown-ups area.
+- **Song content must be public domain or written for the app.** No copyrighted chart or musical-theatre songs; those go through the request list.
+- Fonts are bundled under the SIL OFL: Bravura (music glyphs, SMuFL) and Nunito.
+
+## Layout
+- `js/input/pitch.js` holds YIN pitch detection, `NoteTracker` (onsets → noteon/noteoff) and `matchExpected` (checks known chords from the spectrum). It's pure, and shared by `mic-worklet.js` and the tests.
+- `js/engine/judge.js` judges in wait mode and timing mode and is pure. `js/engine/exercise.js` holds the step types: talk, demo, find-key, read-note, melody, rhythm.
+- `js/ui/staff.js` is the SVG staff renderer, `keyboard.js` the on-screen keyboard and `mascot.js` the Charlie character.
+- `content/curriculum.json` holds units → lessons → steps. Note sequences are written like `"E4:1:3 D4:1:2 C4+E4+G4:2 r:1"` (note:beats:finger).
+- Themes: `js/theme.js` sets `data-theme` (light/dark) and `data-bg` on `<html>`. Colours are CSS variables, with dark overrides under `:root[data-theme='dark']`. Never put `data-theme`/`data-bg` on other elements, because the CSS would match them. The piano keys keep real-piano colours in both themes. Settings live on `#settings`, the fifth tab in the bottom bar.
+- `sw.js` is network-first with a cache fallback. Add new files to `CORE` and bump `CACHE` when shipping.
+
+## Status
+- Build step 1 is done: the shell, input (MIDI, mic and touch), the staff, the engine, Unit 1 (8 lessons), the path, stars, XP, the streak, badges, the Me screen and piano setup.
+- Next is build step 2: Unit 2, the song library with search and requests, the song JSON format, wait and tempo play.
+- Then chords and Unit 3, both hands and Unit 4, workouts, the Grown-ups area, latency calibration, Unit 5.
+- Not yet tried on a real piano or tablet.
+
+## Testing
+- `.venv\Scripts\python -m pytest` runs:
+  - the JS unit tests in `tests/js/` inside Chromium, through `tests/runner.html`;
+  - an end-to-end lesson;
+  - the real microphone worklet fed `tests/audio/c-d-e.wav` through Chromium's fake microphone.
+- To run the app locally: `.venv\Scripts\python tools\serve.py`, then open http://localhost:8020.
+- `window.__charlie.play(midi)` plays a note in tests.
+- Check UI at 390×844 and 844×390 (phone), 1280×800 and 800×1280 (tablet), and look at the screenshots. Short landscape screens (height ≤ 560px) have their own side-by-side lesson layout at the end of `css/app.css`.
+- Lesson nodes bob, so click them with `force=True` in Playwright.
+
+## Git
+- Use the personal identity (James, ade90054@users.noreply.github.com), set in the repo's local config.
+- Commit only when James asks. James pushes himself.

@@ -1,0 +1,135 @@
+// Sounds made by the app: a simple piano-like voice for demonstrations and
+// the on-screen keyboard, metronome clicks and little reward jingles.
+// Whenever the app sounds, the microphone is muted so it doesn't hear it.
+import { input } from '../input/input.js';
+import { settings } from '../store.js';
+
+let ctx = null;
+let master = null;
+
+export function audioContext() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    master = ctx.createGain();
+    master.gain.value = 0.7;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp).connect(ctx.destination);
+  }
+  return ctx;
+}
+
+export async function unlockAudio() {
+  const c = audioContext();
+  if (c.state !== 'running') await c.resume();
+}
+
+const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// Additive voice: a few slightly inharmonic partials with a fast attack and a
+// pitch-dependent decay, which reads as "piano" to a young ear.
+export function playNote(midi, { at = 0, dur = 0.6, vel = 0.8 } = {}) {
+  if (!settings().sound) return;
+  const c = audioContext();
+  const t = Math.max(c.currentTime, at || c.currentTime);
+  const f = freq(midi);
+  const decay = Math.max(0.6, 2.6 - (midi - 48) * 0.035);
+  const out = c.createGain();
+  out.gain.setValueAtTime(0, t);
+  out.gain.linearRampToValueAtTime(0.32 * vel, t + 0.006);
+  out.gain.exponentialRampToValueAtTime(0.12 * vel, t + 0.25);
+  out.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(dur + 0.25, decay));
+  const filt = c.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(Math.min(12000, f * 9), t);
+  filt.frequency.exponentialRampToValueAtTime(Math.min(8000, f * 3), t + 0.4);
+  out.connect(filt).connect(master);
+  const partials = [1, 0.5, 0.28, 0.16, 0.08, 0.05];
+  const end = t + Math.max(dur + 0.3, decay) + 0.05;
+  partials.forEach((a, i) => {
+    const n = i + 1;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = f * n * Math.sqrt(1 + 0.0004 * n * n);
+    g.gain.value = a;
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(end);
+  });
+  const ms = (t - c.currentTime + Math.max(dur + 0.3, decay)) * 1000;
+  input.muteMic(ms);
+  return end;
+}
+
+export function click(at = 0, accent = false) {
+  const c = audioContext();
+  const t = Math.max(c.currentTime, at || c.currentTime);
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.frequency.value = accent ? 1600 : 1100;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + 0.06);
+}
+
+// Plays a sequence. notes: [{midi, beats}] or [{midis:[..], beats}].
+// Calls onNote(index) as each one sounds. Returns a promise for the end.
+export function playSequence(notes, { bpm = 90, onNote } = {}) {
+  const c = audioContext();
+  const spb = 60 / bpm;
+  let t = c.currentTime + 0.12;
+  const start = t;
+  const timers = [];
+  notes.forEach((n, i) => {
+    const midis = n.midis || (n.midi != null ? [n.midi] : []);
+    midis.forEach((m) => playNote(m, { at: t, dur: n.beats * spb * 0.9 }));
+    const delay = (t - c.currentTime) * 1000;
+    if (onNote) timers.push(setTimeout(() => onNote(i), delay));
+    t += n.beats * spb;
+  });
+  const total = (t - start) * 1000 + 150;
+  input.muteMic(total + 600);
+  let cancel;
+  const done = new Promise((resolve) => {
+    const end = setTimeout(resolve, total);
+    cancel = () => {
+      timers.forEach(clearTimeout);
+      clearTimeout(end);
+      resolve();
+    };
+  });
+  done.cancel = cancel;
+  return done;
+}
+
+export function chime(good = true) {
+  if (!settings().sound) return;
+  const c = audioContext();
+  const t = c.currentTime + 0.01;
+  const notes = good ? [84, 88, 91] : [64, 60];
+  notes.forEach((m, i) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = good ? 'triangle' : 'sine';
+    o.frequency.value = freq(m);
+    const s = t + i * 0.07;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(good ? 0.18 : 0.12, s + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+    o.connect(g).connect(master);
+    o.start(s);
+    o.stop(s + 0.32);
+  });
+  input.muteMic(500);
+}
+
+export function fanfare() {
+  if (!settings().sound) return;
+  const c = audioContext();
+  const t = c.currentTime + 0.05;
+  [[72, 0], [76, 0.12], [79, 0.24], [84, 0.36], [79, 0.6], [84, 0.72]].forEach(([m, d]) => {
+    playNote(m, { at: t + d, dur: 0.3, vel: 0.6 });
+  });
+}

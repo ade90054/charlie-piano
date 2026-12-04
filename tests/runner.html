@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Charlie tests</title></head>
+<body>
+<pre id="out"></pre>
+<script type="module">
+// A tiny in-browser test harness. pytest opens this page and reads window.__results.
+const tests = [];
+window.test = (name, fn) => tests.push({ name, fn });
+window.assert = (cond, msg = 'assertion failed') => { if (!cond) throw new Error(msg); };
+window.eq = (a, b, msg) => assert(JSON.stringify(a) === JSON.stringify(b), `${msg || ''} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+
+const files = ['judge', 'pitch', 'music', 'store', 'content'];
+for (const f of files) await import(`./js/${f}.test.js`);
+const results = [];
+for (const t of tests) {
+  try { await t.fn(); results.push({ name: t.name, ok: true }); }
+  catch (e) { results.push({ name: t.name, ok: false, error: String(e && e.stack || e) }); }
+}
+document.getElementById('out').textContent = results.map(r => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.ok ? '' : '\n     ' + r.error}`).join('\n');
+window.__results = results;
+</script>
+</body></html>

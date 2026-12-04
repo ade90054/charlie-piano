@@ -1,6 +1,6 @@
 // Offline support: tries the network first (so updates arrive), and falls
 // back to the cached copy when there's no connection.
-const CACHE = 'charlie-v5';
+const CACHE = 'charlie-v6';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'fonts/Bravura.woff2', 'fonts/Nunito.ttf', 'content/curriculum.json',
@@ -10,7 +10,7 @@ const CORE = [
   'js/ui/keyboard.js', 'js/ui/staff.js', 'js/ui/mascot.js', 'js/ui/fx.js',
   'js/engine/exercise.js', 'js/engine/judge.js',
   'js/screens/path.js', 'js/screens/lesson.js', 'js/screens/setup.js', 'js/screens/me.js', 'js/screens/topbar.js', 'js/screens/settings.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'img/charlie.webp',
+  'icons/icon-192.png', 'icons/icon-512.png', 'img/charlie.webp',
 ];
 
 self.addEventListener('install', (e) => {

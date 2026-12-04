@@ -168,20 +168,28 @@ def test_buttons_tap_sound_but_piano_keys_dont(page, base_url):
     page.evaluate("localStorage.setItem('charlie.v1', JSON.stringify({v:1, settings:{setupDone:true}}))")
     page.reload()
     page.click(".go")
-    # Count tap sounds by watching the oscillators the app creates.
+    # Count tap sounds: the tap is the only sound that starts its pitch with
+    # setValueAtTime at TAP_FROM_HZ (420 Hz).
     page.evaluate("""() => { window.__taps = 0;
-        const make = AudioContext.prototype.createOscillator;
-        AudioContext.prototype.createOscillator = function () { const o = make.call(this);
-            const setType = Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type').set;
-            Object.defineProperty(o, 'type', { set(v) { if (v === 'triangle') window.__taps++; setType.call(o, v); } });
-            return o; }; }""")
+        const set = AudioParam.prototype.setValueAtTime;
+        AudioParam.prototype.setValueAtTime = function (v, t) {
+            if (v === 420) window.__taps++;
+            return set.call(this, v, t); }; }""")
     page.click("#nav a[href='#me']")
-    assert page.evaluate("window.__taps") == 2  # one bip-bip = two notes
+    assert page.evaluate("window.__taps") == 1
     page.click("#nav a[href='#settings']")
     page.click("label.switch:first-child span")  # the label text toggles its checkbox: one sound
-    assert page.evaluate("window.__taps") == 6
+    assert page.evaluate("window.__taps") == 3
     page.click("#nav a[href='#path']")
     page.click(".node.open", force=True)
     before = page.evaluate("window.__taps")
     page.locator(".kb .key").first.click()
     assert page.evaluate("window.__taps") == before  # piano keys play a note, not the tap sound
+    # A right answer on the piano keys plays the "correct!" chime, not the tap sound.
+    page.click(".actions .btn")
+    page.click(".actions .btn")
+    page.click(".actions .btn.primary", timeout=10_000)
+    before = page.evaluate("window.__taps")
+    page.locator(".kb .key.white").nth(3).click()
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__taps") == before

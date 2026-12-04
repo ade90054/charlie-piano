@@ -132,26 +132,26 @@ export function playSequence(notes, { bpm = 90, onNote } = {}) {
   return done;
 }
 
-// The little "bip-bip" when a button is tapped: two quick, soft, rising notes
-// (C6 then G6). Quiet, so it's cheerful rather than tiring. c and dest are for tests.
-export const TAP_VOLUME = 0.09;
+// The soft "pop" when a button is tapped, like a bubble: one low sine tone
+// that slides quickly upwards. Kept low and plain so it can't be mistaken for
+// the high, sparkly "correct!" chime. c and dest are for tests.
+export const TAP_VOLUME = 0.16;
+export const TAP_FROM_HZ = 420;
 export function tapSound(c = audioContext(), dest = master) {
   if (c === ctx && !settings().sound) return;
   const t = c.currentTime + 0.005;
-  [[1046.5, 0], [1568, 0.045]].forEach(([f, d]) => {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(f, t + d);
-    o.frequency.exponentialRampToValueAtTime(f * 1.03, t + d + 0.05); // a tiny upward lift
-    g.gain.setValueAtTime(0.0001, t + d);
-    g.gain.exponentialRampToValueAtTime(TAP_VOLUME, t + d + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.11);
-    o.connect(g).connect(dest);
-    o.start(t + d);
-    o.stop(t + d + 0.12);
-  });
-  if (c === ctx) muteWhileSounding(170);
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(TAP_FROM_HZ, t);
+  o.frequency.exponentialRampToValueAtTime(760, t + 0.05);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(TAP_VOLUME, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + 0.1);
+  if (c === ctx) muteWhileSounding(150);
 }
 
 export function chime(good = true) {

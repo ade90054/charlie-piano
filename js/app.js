@@ -9,7 +9,7 @@ import { startTheme } from './theme.js';
 
 startTheme();
 
-// A cheerful "bip-bip" for every button, tab and switch in the app. Not for
+// A soft "pop" for every button, tab and switch in the app. Not for
 // the on-screen piano keys or the rhythm drum: those are instruments and play
 // their own sounds (and the drum has to stay silent so timing isn't muddied).
 // A tap on a switch's label clicks its checkbox, so only the checkbox counts.
